@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>房產活化計算機</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 自訂顏色變數 */
+        :root {
+            --primary-blue: #005AB5;
+            --cyan: #00E3E3;
+            --light-purple: #B9B9FF;
+            --pink: #FF359A;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f3f4f6;
+            color: #333;
+        }
+
+        .header-bg {
+            background: linear-gradient(135deg, var(--primary-blue), var(--cyan));
+        }
+
+        .section-title {
+            color: var(--primary-blue);
+            border-bottom: 2px solid var(--light-purple);
+        }
+
+        .input-group label {
+            color: #4b5563;
+        }
+
+        .input-field {
+            border: 1px solid #d1d5db;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0, 227, 227, 0.2);
+        }
+
+        .btn-calculate {
+            background-color: var(--pink);
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-calculate:hover {
+            background-color: #e62283;
+        }
+
+        .result-card {
+            background-color: white;
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .result-card-pink {
+            background-color: white;
+            border-left: 4px solid var(--pink);
+        }
+
+        .text-highlight {
+            color: var(--pink);
+            font-weight: bold;
+        }
+        
+        .text-primary {
+            color: var(--primary-blue);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        
+        <!-- Header -->
+        <div class="header-bg p-6 text-white text-center">
+            <h1 class="text-3xl font-bold mb-2">房產活化試算系統</h1>
+            <p class="text-sm opacity-90">資產配置情境模擬工具</p>
+        </div>
+
+        <div class="p-6">
+            
+            <form id="calculatorForm" class="space-y-8">
+                
+                <!-- 第一區：房屋與現有房貸狀態 -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4 pb-2 section-title">一、房屋與現有房貸狀態</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">房屋預估銀行鑑價 (萬元)</label>
+                            <input type="number" id="houseValue" class="w-full p-2 rounded input-field" value="2000" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">原房貸剩餘本金 (萬元)</label>
+                            <input type="number" id="oldLoanPrincipal" class="w-full p-2 rounded input-field" value="800" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">目前每月房貸繳款 (元)</label>
+                            <input type="number" id="oldMonthlyPayment" class="w-full p-2 rounded input-field" value="35000" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二區：轉增貸總體參數 -->
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h2 class="text-xl font-bold mb-4 pb-2 section-title">二、轉增貸總體參數</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">預估銀行核貸金額 (萬元)</label>
+                            <input type="number" id="newTotalLoan" class="w-full p-2 rounded input-field" value="1600" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">預估轉貸相關費用 (元)</label>
+                            <input type="number" id="transferFee" class="w-full p-2 rounded input-field" value="30000" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第三區：代償額度設定 -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4 pb-2 section-title">三、代償額度設定（用於結清原房貸）</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">代償額度本金 (萬元)</label>
+                            <input type="number" id="loanA_Principal" class="w-full p-2 rounded input-field" value="800" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">代償房貸利率 (%)</label>
+                            <input type="number" id="loanA_Rate" class="w-full p-2 rounded input-field" step="0.01" value="2.1" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">貸款總年限 (年)</label>
+                            <input type="number" id="loanA_Years" class="w-full p-2 rounded input-field" value="30" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">寬限期 (年)</label>
+                            <input type="number" id="loanA_Grace" class="w-full p-2 rounded input-field" value="3" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第四區：活化額度設定 -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4 pb-2 section-title">四、活化額度設定（用於產生現金流）</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">活化額度本金 (萬元)</label>
+                            <input type="number" id="loanB_Principal" class="w-full p-2 rounded input-field" value="800" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">活化房貸利率 (%)</label>
+                            <input type="number" id="loanB_Rate" class="w-full p-2 rounded input-field" step="0.01" value="2.8" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">貸款總年限 (年)</label>
+                            <input type="number" id="loanB_Years" class="w-full p-2 rounded input-field" value="30" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">純繳息期間 (年)</label>
+                            <input type="number" id="loanB_Grace" class="w-full p-2 rounded input-field" value="20" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第五區：配息工具設定 -->
+                <div class="bg-[var(--light-purple)] bg-opacity-20 p-4 rounded-lg">
+                    <h2 class="text-xl font-bold mb-4 pb-2 section-title">五、配息工具設定</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">預估年化配息率 (%)</label>
+                            <input type="number" id="dividendRate" class="w-full p-2 rounded input-field" step="0.1" value="5.5" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="block text-sm font-medium mb-1">活化資金投入金額 (萬元)</label>
+                            <input type="number" id="investAmount" class="w-full p-2 rounded input-field" value="797" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-8">
+                    <button type="button" onclick="calculate()" class="btn-calculate w-full md:w-1/2 py-3 rounded-full text-lg font-bold shadow-lg">
+                        開始試算
+                    </button>
+                    <div id="error-container" class="mt-4 hidden space-y-2 text-center">
+                        <div id="error-loan-value" class="text-red-500 text-sm font-bold hidden">
+                            錯誤：預估銀行核貸金額不得大於房屋預估銀行鑑價！
+                        </div>
+                        <div id="error-sum-loan" class="text-red-500 text-sm font-bold hidden">
+                            錯誤：代償額度本金與活化額度本金合計不得大於預估銀行核貸金額！
+                        </div>
+                        <div id="error-invest-amount" class="text-red-500 text-sm font-bold hidden">
+                            錯誤：活化資金投入金額不得大於 (活化額度本金 - 轉貸相關費用)！
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- 試算結果區 -->
+            <div id="resultSection" class="mt-12 hidden">
+                <h2 class="text-2xl font-bold text-center mb-6 text-primary">試算結果</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="result-card p-4 rounded-lg shadow">
+                        <h3 class="text-lg font-bold text-gray-700 mb-2">資產活化總覽</h3>
+                        <p class="mb-1">可動用活化總額：<span id="resAvailableFunds" class="font-bold"></span> 萬元</p>
+                        <p class="text-xs text-gray-500">(活化額度本金 - 轉貸相關費用)</p>
+                        <p class="mt-2 mb-1">實際投入配息工具：<span id="resInvestAmount" class="font-bold"></span> 萬元</p>
+                        <p class="mt-2 mb-1">每月預估配息收入：<span id="resMonthlyDividend" class="text-highlight text-lg"></span> 元</p>
+                    </div>
+                    
+                    <div class="result-card p-4 rounded-lg shadow">
+                        <h3 class="text-lg font-bold text-gray-700 mb-2">活化前狀態回顧</h3>
+                        <p class="mb-1">原房貸每月繳款：<span id="resOldPayment" class="font-bold"></span> 元</p>
+                        <p class="mt-4 text-sm text-gray-600">此數字將作為衡量活化後現金流改善程度的基準。</p>
+                    </div>
+                </div>
+
+                <!-- 第一階段結果 -->
+                <div class="result-card-pink p-6 rounded-lg shadow-lg mb-6">
+                    <h3 class="text-xl font-bold text-[var(--pink)] mb-4 border-b pb-2">第一階段：活化資金純繳息期 (資金最寬裕期)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="bg-gray-50 p-4 rounded">
+                            <p class="text-sm text-gray-600 mb-1">每月新房貸總支出 (A+B)</p>
+                            <p class="text-xl font-bold"><span id="resStage1Mortgage"></span> 元</p>
+                            <p class="text-xs text-gray-500 mt-1" id="resStage1Detail"></p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded">
+                            <p class="text-sm text-gray-600 mb-1">每月淨現金流</p>
+                            <p class="text-xl font-bold"><span id="resStage1NetFlow"></span> 元</p>
+                            <p class="text-xs text-gray-500 mt-1">(配息收入 - 新房貸支出)</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded border border-blue-200">
+                            <p class="text-sm text-gray-600 mb-1">每月現金流改善幅度</p>
+                            <p class="text-2xl font-bold text-[var(--primary-blue)]"><span id="resStage1Improvement"></span> 元</p>
+                            <p class="text-xs text-gray-500 mt-1">(原繳款 + 新淨現金流)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二階段結果 -->
+                <div class="result-card p-6 rounded-lg shadow-lg border-l-4 border-gray-400">
+                    <h3 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2">第二階段：活化資金本息攤還期 (真實壓力期)</h3>
+                    <p class="text-sm text-red-500 font-bold mb-4">注意：當活化資金的純繳息期結束，將面臨龐大的本息攤還壓力，請及早規劃出場策略。</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
+                        <div class="bg-gray-50 p-4 rounded">
+                            <p class="text-sm text-gray-600 mb-1">每月新房貸總支出 (A+B攤還)</p>
+                            <p class="text-xl font-bold"><span id="resStage2Mortgage"></span> 元</p>
+                            <p class="text-xs text-gray-500 mt-1" id="resStage2Detail"></p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded">
+                            <p class="text-sm text-gray-600 mb-1">每月淨現金流</p>
+                            <p class="text-xl font-bold"><span id="resStage2NetFlow" class="text-red-500"></span> 元</p>
+                            <p class="text-xs text-gray-500 mt-1">(配息收入 - 新房貸支出)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 警語區塊 -->
+                <div class="mt-8 p-4 bg-gray-100 rounded-lg text-xs text-gray-600 leading-relaxed border border-gray-300">
+                    <p class="font-bold mb-2">【重要法遵與風險提醒】</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>利率變動風險：</strong>本試算之房貸利率為現行推估，未來若中央銀行升息，每月房貸支出將隨之增加，進而壓縮淨現金流。</li>
+                        <li><strong>配息非保證：</strong>預估年化配息率僅供試算參考，不代表未來實際配息狀況。配息金額可能因市場波動而增減。</li>
+                        <li><strong>階段性還款壓力：</strong>活化額度之純繳息期間屆滿後，每月還款金額將大幅增加，可能產生現金流為負的狀況，應提前規劃出場機制或本金清償策略。</li>
+                        <li><strong>合規宣告：</strong>本計算機僅作為資產配置之情境模擬，實際核貸金額、利率與配息率依銀行及金融機構最終核定與市場實際狀況為準，不構成任何獲利保證或申貸承諾。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 計算房貸每月本息攤還金額 (PMT公式)
+        function calculatePMT(ratePerPeriod, numberOfPayments, presentValue) {
+            if (ratePerPeriod === 0) return presentValue / numberOfPayments;
+            return (presentValue * ratePerPeriod * Math.pow(1 + ratePerPeriod, numberOfPayments)) / 
+                   (Math.pow(1 + ratePerPeriod, numberOfPayments) - 1);
+        }
+
+        // 格式化金額為包含千位逗號的字串
+        function formatMoney(amount) {
+            return Math.round(amount).toLocaleString('zh-TW');
+        }
+
+        function calculate() {
+            // 取得輸入值並轉換單位
+            const houseValue = parseFloat(document.getElementById('houseValue').value) * 10000;
+            const oldMonthlyPayment = parseFloat(document.getElementById('oldMonthlyPayment').value);
+            const newTotalLoan = parseFloat(document.getElementById('newTotalLoan').value) * 10000;
+            const transferFee = parseFloat(document.getElementById('transferFee').value);
+            
+            const loanA_Principal = parseFloat(document.getElementById('loanA_Principal').value) * 10000;
+            const loanA_Rate = parseFloat(document.getElementById('loanA_Rate').value) / 100 / 12;
+            const loanA_Years = parseFloat(document.getElementById('loanA_Years').value) * 12;
+            const loanA_Grace = parseFloat(document.getElementById('loanA_Grace').value) * 12;
+
+            const loanB_Principal = parseFloat(document.getElementById('loanB_Principal').value) * 10000;
+            const loanB_Rate = parseFloat(document.getElementById('loanB_Rate').value) / 100 / 12;
+            const loanB_Years = parseFloat(document.getElementById('loanB_Years').value) * 12;
+            const loanB_Grace = parseFloat(document.getElementById('loanB_Grace').value) * 12;
+
+            const dividendRate = parseFloat(document.getElementById('dividendRate').value) / 100;
+            const investAmount = parseFloat(document.getElementById('investAmount').value) * 10000;
+
+            const errorContainer = document.getElementById('error-container');
+            const errLoanValue = document.getElementById('error-loan-value');
+            const errSumLoan = document.getElementById('error-sum-loan');
+            const errInvestAmount = document.getElementById('error-invest-amount');
+            
+            // 重置錯誤訊息狀態
+            errorContainer.classList.add('hidden');
+            errLoanValue.classList.add('hidden');
+            errSumLoan.classList.add('hidden');
+            errInvestAmount.classList.add('hidden');
+            let hasError = false;
+
+            // 防呆檢核 1：核貸金額不得大於房屋鑑價
+            if (newTotalLoan > houseValue) {
+                errLoanValue.classList.remove('hidden');
+                hasError = true;
+            }
+
+            // 防呆檢核 2：代償本金與活化額度合計不得大於核貸金額
+            if ((loanA_Principal + loanB_Principal) > newTotalLoan) {
+                errSumLoan.classList.remove('hidden');
+                hasError = true;
+            }
+
+            // 防呆檢核 3：投入金額檢查
+            const maxInvestable = loanB_Principal - transferFee;
+            if (investAmount > maxInvestable) {
+                errInvestAmount.classList.remove('hidden');
+                hasError = true;
+            }
+
+            if (hasError) {
+                errorContainer.classList.remove('hidden');
+                document.getElementById('resultSection').classList.add('hidden');
+                return;
+            }
+
+            // --- 執行計算 ---
+
+            // 預估配息
+            const monthlyDividend = (investAmount * dividendRate) / 12;
+
+            // 階段一房貸計算 (A額度依據是否有寬限期決定，B額度純繳息)
+            let loanA_Stage1_Payment = 0;
+            if (loanA_Grace > 0) {
+                // A在寬限期內，純繳息
+                loanA_Stage1_Payment = loanA_Principal * loanA_Rate;
+            } else {
+                // A無寬限期，本息攤還
+                loanA_Stage1_Payment = calculatePMT(loanA_Rate, loanA_Years, loanA_Principal);
+            }
+            // B額度只針對實際投入金額計算利息 (未動用的不計息)
+            const loanB_Stage1_Payment = investAmount * loanB_Rate; 
+            
+            const stage1MortgageTotal = loanA_Stage1_Payment + loanB_Stage1_Payment;
+            const stage1NetFlow = monthlyDividend - stage1MortgageTotal;
+            const stage1Improvement = oldMonthlyPayment + stage1NetFlow;
+
+            // 階段二房貸計算 (B額度寬限期結束，開始本息攤還)
+            // 假設A額度在B寬限期結束時，已進入本息攤還 (簡化邏輯，取A的攤還期金額)
+            const loanA_Stage2_Payment = calculatePMT(loanA_Rate, loanA_Years - loanA_Grace, loanA_Principal);
+            // B額度攤還剩餘年限
+            const loanB_RemainYears = loanB_Years - loanB_Grace;
+            let loanB_Stage2_Payment = 0;
+            if (loanB_RemainYears > 0) {
+                loanB_Stage2_Payment = calculatePMT(loanB_Rate, loanB_RemainYears, investAmount);
+            } else {
+                // 如果B寬限期等於貸款年限，代表到期需一次清償，這裡僅提示無法計算攤還
+                loanB_Stage2_Payment = "需一次清償本金";
+            }
+
+            let stage2MortgageTotal = 0;
+            let stage2NetFlow = 0;
+            if (typeof loanB_Stage2_Payment === "number") {
+                stage2MortgageTotal = loanA_Stage2_Payment + loanB_Stage2_Payment;
+                stage2NetFlow = monthlyDividend - stage2MortgageTotal;
+            }
+
+            // --- 呈現結果 ---
+            
+            document.getElementById('resAvailableFunds').innerText = formatMoney(maxInvestable / 10000);
+            document.getElementById('resInvestAmount').innerText = formatMoney(investAmount / 10000);
+            document.getElementById('resMonthlyDividend').innerText = formatMoney(monthlyDividend);
+            document.getElementById('resOldPayment').innerText = formatMoney(oldMonthlyPayment);
+
+            // 第一階段
+            document.getElementById('resStage1Mortgage').innerText = formatMoney(stage1MortgageTotal);
+            document.getElementById('resStage1Detail').innerText = `(A額度: ${formatMoney(loanA_Stage1_Payment)} + B繳息: ${formatMoney(loanB_Stage1_Payment)})`;
+            document.getElementById('resStage1NetFlow').innerText = formatMoney(stage1NetFlow);
+            
+            const impEl = document.getElementById('resStage1Improvement');
+            impEl.innerText = formatMoney(stage1Improvement);
+            if(stage1Improvement > 0) {
+                impEl.classList.remove('text-red-500');
+                impEl.classList.add('text-[var(--primary-blue)]');
+                impEl.innerText = "+" + impEl.innerText;
+            } else {
+                impEl.classList.remove('text-[var(--primary-blue)]');
+                impEl.classList.add('text-red-500');
+            }
+
+            // 第二階段
+            if (typeof loanB_Stage2_Payment === "number") {
+                document.getElementById('resStage2Mortgage').innerText = formatMoney(stage2MortgageTotal);
+                document.getElementById('resStage2Detail').innerText = `(A攤還: ${formatMoney(loanA_Stage2_Payment)} + B攤還: ${formatMoney(loanB_Stage2_Payment)})`;
+                document.getElementById('resStage2NetFlow').innerText = formatMoney(stage2NetFlow);
+                
+                const net2El = document.getElementById('resStage2NetFlow');
+                if(stage2NetFlow < 0) {
+                    net2El.classList.add('text-red-500');
+                } else {
+                    net2El.classList.remove('text-red-500');
+                }
+            } else {
+                document.getElementById('resStage2Mortgage').innerText = "到期一次清償";
+                document.getElementById('resStage2Detail').innerText = `需籌措 ${formatMoney(investAmount)} 元償還本金`;
+                document.getElementById('resStage2NetFlow').innerText = "---";
+            }
+
+            document.getElementById('resultSection').classList.remove('hidden');
+            
+            // 平滑滾動到結果區
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
