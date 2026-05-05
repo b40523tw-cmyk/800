@@ -168,19 +168,38 @@
                     </div>
                 </div>
 
-                <!-- 第五區：配息工具設定 -->
+                <!-- 第五區：資金配置設定 -->
                 <div class="bg-[var(--light-purple)] bg-opacity-20 p-4 rounded-lg">
-                    <h2 class="text-xl font-bold mb-4 pb-2 section-title">五、配息工具設定</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="input-group">
-                            <label class="block text-sm font-medium mb-1">預估年化配息率 (%)</label>
-                            <input type="number" id="dividendRate" class="w-full p-2 rounded input-field" step="0.1" value="5.5" required>
+                    <h2 class="text-xl font-bold mb-4 pb-2 section-title">五、資金配置設定</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="bg-white p-4 rounded border border-gray-200">
+                            <h3 class="font-bold text-[var(--primary-blue)] mb-3">配息型工具 (產生現金流)</h3>
+                            <div class="space-y-3">
+                                <div class="input-group">
+                                    <label class="block text-sm font-medium mb-1">投入金額 (萬元)</label>
+                                    <input type="number" id="investDividendAmount" class="w-full p-2 rounded input-field" value="500" required>
+                                </div>
+                                <div class="input-group">
+                                    <label class="block text-sm font-medium mb-1">預估年化配息率 (%)</label>
+                                    <input type="number" id="dividendRate" class="w-full p-2 rounded input-field" step="0.1" value="5.5" required>
+                                </div>
+                            </div>
                         </div>
-                        <div class="input-group">
-                            <label class="block text-sm font-medium mb-1">活化資金投入金額 (萬元)</label>
-                            <input type="number" id="investAmount" class="w-full p-2 rounded input-field" value="797" required>
+                        <div class="bg-white p-4 rounded border border-gray-200">
+                            <h3 class="font-bold text-[var(--pink)] mb-3">滾存型工具 (複利滾存)</h3>
+                            <div class="space-y-3">
+                                <div class="input-group">
+                                    <label class="block text-sm font-medium mb-1">投入金額 (萬元)</label>
+                                    <input type="number" id="investCompoundAmount" class="w-full p-2 rounded input-field" value="297" required>
+                                </div>
+                                <div class="input-group">
+                                    <label class="block text-sm font-medium mb-1">預估年化報酬率 (%)</label>
+                                    <input type="number" id="compoundRate" class="w-full p-2 rounded input-field" step="0.1" value="6.0" required>
+                                </div>
+                            </div>
                         </div>
                     </div>
+                    <p class="text-sm text-gray-600">註：兩項工具的投入金額合計，必須等於「活化額度本金」扣除「轉貸相關費用」後的淨額。</p>
                 </div>
 
                 <div class="text-center mt-8">
@@ -195,7 +214,7 @@
                             錯誤：代償額度本金與活化額度本金合計不得大於預估銀行核貸金額！
                         </div>
                         <div id="error-invest-amount" class="text-red-500 text-sm font-bold hidden">
-                            錯誤：活化資金投入金額不得大於 (活化額度本金 - 轉貸相關費用)！
+                            <!-- JS 動態帶入配置金額錯誤 -->
                         </div>
                     </div>
                 </div>
@@ -205,19 +224,25 @@
             <div id="resultSection" class="mt-12 hidden">
                 <h2 class="text-2xl font-bold text-center mb-6 text-primary">試算結果</h2>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                     <div class="result-card p-4 rounded-lg shadow">
-                        <h3 class="text-lg font-bold text-gray-700 mb-2">資產活化總覽</h3>
-                        <p class="mb-1">可動用活化總額：<span id="resAvailableFunds" class="font-bold"></span> 萬元</p>
-                        <p class="text-xs text-gray-500">(活化額度本金 - 轉貸相關費用)</p>
-                        <p class="mt-2 mb-1">實際投入配息工具：<span id="resInvestAmount" class="font-bold"></span> 萬元</p>
-                        <p class="mt-2 mb-1">每月預估配息收入：<span id="resMonthlyDividend" class="text-highlight text-lg"></span> 元</p>
+                        <h3 class="text-md font-bold text-gray-700 mb-2">資金配置總覽</h3>
+                        <p class="text-sm mb-1">活化總淨額：<span id="resAvailableFunds" class="font-bold"></span> 萬元</p>
+                        <p class="text-sm mb-1">配息型投入：<span id="resInvestDividend" class="font-bold"></span> 萬元</p>
+                        <p class="text-sm mb-1">滾存型投入：<span id="resInvestCompound" class="font-bold"></span> 萬元</p>
                     </div>
                     
-                    <div class="result-card p-4 rounded-lg shadow">
-                        <h3 class="text-lg font-bold text-gray-700 mb-2">活化前狀態回顧</h3>
-                        <p class="mb-1">原房貸每月繳款：<span id="resOldPayment" class="font-bold"></span> 元</p>
-                        <p class="mt-4 text-sm text-gray-600">此數字將作為衡量活化後現金流改善程度的基準。</p>
+                    <div class="result-card-pink p-4 rounded-lg shadow">
+                        <h3 class="text-md font-bold text-[var(--pink)] mb-2">預估工具收益</h3>
+                        <p class="text-sm mb-1">每月預估配息：<span id="resMonthlyDividend" class="font-bold text-lg"></span> 元</p>
+                        <p class="text-sm mt-3 mb-1">滾存型 <span id="resStage1Years"></span> 年後預估價值：</p>
+                        <p class="text-[var(--pink)] font-bold text-lg"><span id="resStage1CompoundFV"></span> 萬元</p>
+                    </div>
+
+                    <div class="result-card p-4 rounded-lg shadow border-l-4 border-gray-400">
+                        <h3 class="text-md font-bold text-gray-700 mb-2">比較基準</h3>
+                        <p class="text-sm mb-1">原每月房貸：<span id="resOldPayment" class="font-bold"></span> 元</p>
+                        <p class="text-xs text-gray-500 mt-2">此數字作為衡量活化後現金流改善的基準。</p>
                     </div>
                 </div>
 
@@ -306,7 +331,9 @@
             const loanB_Grace = parseFloat(document.getElementById('loanB_Grace').value) * 12;
 
             const dividendRate = parseFloat(document.getElementById('dividendRate').value) / 100;
-            const investAmount = parseFloat(document.getElementById('investAmount').value) * 10000;
+            const investDividendAmount = parseFloat(document.getElementById('investDividendAmount').value) * 10000;
+            const compoundRate = parseFloat(document.getElementById('compoundRate').value) / 100;
+            const investCompoundAmount = parseFloat(document.getElementById('investCompoundAmount').value) * 10000;
 
             const errorContainer = document.getElementById('error-container');
             const errLoanValue = document.getElementById('error-loan-value');
@@ -317,7 +344,7 @@
             errorContainer.classList.add('hidden');
             errLoanValue.classList.add('hidden');
             errSumLoan.classList.add('hidden');
-            errInvestAmount.classList.add('hidden');
+            if(errInvestAmount) errInvestAmount.classList.add('hidden');
             let hasError = false;
 
             // 防呆檢核 1：核貸金額不得大於房屋鑑價
@@ -332,10 +359,13 @@
                 hasError = true;
             }
 
-            // 防呆檢核 3：投入金額檢查
+            // 防呆檢核 3：配置金額合計檢查
             const maxInvestable = loanB_Principal - transferFee;
-            if (investAmount > maxInvestable) {
-                errInvestAmount.classList.remove('hidden');
+            if (Math.abs((investDividendAmount + investCompoundAmount) - maxInvestable) > 100) {
+                if(errInvestAmount) {
+                    errInvestAmount.innerText = `錯誤：配息型與滾存型投入金額合計 (${(investDividendAmount + investCompoundAmount)/10000}萬) 必須等於活化資金淨額 (${maxInvestable/10000}萬)！`;
+                    errInvestAmount.classList.remove('hidden');
+                }
                 hasError = true;
             }
 
@@ -348,7 +378,11 @@
             // --- 執行計算 ---
 
             // 預估配息
-            const monthlyDividend = (investAmount * dividendRate) / 12;
+            const monthlyDividend = (investDividendAmount * dividendRate) / 12;
+            
+            // 預估滾存期末價值 (第一階段純繳息期結束時)
+            const stage1Years = loanB_Grace / 12;
+            const stage1CompoundFV = investCompoundAmount * Math.pow(1 + compoundRate, stage1Years);
 
             // 階段一房貸計算 (A額度依據是否有寬限期決定，B額度純繳息)
             let loanA_Stage1_Payment = 0;
@@ -359,8 +393,8 @@
                 // A無寬限期，本息攤還
                 loanA_Stage1_Payment = calculatePMT(loanA_Rate, loanA_Years, loanA_Principal);
             }
-            // B額度只針對實際投入金額計算利息 (未動用的不計息)
-            const loanB_Stage1_Payment = investAmount * loanB_Rate; 
+            // B額度以整筆活化額度本金計算利息
+            const loanB_Stage1_Payment = loanB_Principal * loanB_Rate; 
             
             const stage1MortgageTotal = loanA_Stage1_Payment + loanB_Stage1_Payment;
             const stage1NetFlow = monthlyDividend - stage1MortgageTotal;
@@ -373,7 +407,7 @@
             const loanB_RemainYears = loanB_Years - loanB_Grace;
             let loanB_Stage2_Payment = 0;
             if (loanB_RemainYears > 0) {
-                loanB_Stage2_Payment = calculatePMT(loanB_Rate, loanB_RemainYears, investAmount);
+                loanB_Stage2_Payment = calculatePMT(loanB_Rate, loanB_RemainYears, loanB_Principal);
             } else {
                 // 如果B寬限期等於貸款年限，代表到期需一次清償，這裡僅提示無法計算攤還
                 loanB_Stage2_Payment = "需一次清償本金";
@@ -389,8 +423,13 @@
             // --- 呈現結果 ---
             
             document.getElementById('resAvailableFunds').innerText = formatMoney(maxInvestable / 10000);
-            document.getElementById('resInvestAmount').innerText = formatMoney(investAmount / 10000);
+            document.getElementById('resInvestDividend').innerText = formatMoney(investDividendAmount / 10000);
+            document.getElementById('resInvestCompound').innerText = formatMoney(investCompoundAmount / 10000);
             document.getElementById('resMonthlyDividend').innerText = formatMoney(monthlyDividend);
+            
+            document.getElementById('resStage1Years').innerText = stage1Years;
+            document.getElementById('resStage1CompoundFV').innerText = formatMoney(stage1CompoundFV / 10000);
+            
             document.getElementById('resOldPayment').innerText = formatMoney(oldMonthlyPayment);
 
             // 第一階段
